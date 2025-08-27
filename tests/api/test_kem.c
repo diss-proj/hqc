@@ -93,7 +93,11 @@ static MunitResult test_kem_api(const MunitParameter params[], void* user_data) 
 
         /* Fresh deterministic PRNG seed per run */
         unsigned char seed[48] = {0};
+#ifdef __APPLE__
+        arc4random_buf(seed, sizeof seed);
+#else
         syscall(SYS_getrandom, seed, sizeof seed, 0);
+#endif
         prng_init(seed, NULL, sizeof seed, 0);
 
         crypto_kem_keypair(pk, sk);
@@ -147,7 +151,11 @@ static MunitResult test_kem_ct_corruption(const MunitParameter params[], void* u
     const size_t off_salt = off_v + len_v;
     const size_t len_salt = SALT_BYTES;
 
+#ifdef __APPLE__
+    arc4random_buf(seed, sizeof seed);
+#else
     syscall(SYS_getrandom, seed, sizeof seed, 0);
+#endif
     prng_init(seed, NULL, sizeof seed, 0);
 
     crypto_kem_keypair(pk, sk);
@@ -238,7 +246,11 @@ static MunitResult test_kem_sk_corruption(const MunitParameter params[], void* u
     const size_t off_seed_kem = off_sigma + len_sigma;
     const size_t len_seed_kem = SEED_BYTES;
 
+#ifdef __APPLE__
+    arc4random_buf(seed, sizeof seed);
+#else
     syscall(SYS_getrandom, seed, sizeof seed, 0);
+#endif
     prng_init(seed, NULL, sizeof seed, 0);
 
     crypto_kem_keypair(pk, sk);

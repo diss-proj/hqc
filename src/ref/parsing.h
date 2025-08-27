@@ -6,7 +6,9 @@
 #ifndef HQC_PARSING_H
 #define HQC_PARSING_H
 
+#if defined(__i386__) || defined(__x86_64__)
 #include <immintrin.h>
+#endif
 #include <stdint.h>
 #include "data_structures.h"
 #include "parameters.h"
