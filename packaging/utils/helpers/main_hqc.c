@@ -20,7 +20,11 @@ static void init_randomness(void) {
     unsigned char seed[32] = {0};
     size_t filled = 0;
     while (filled < sizeof seed) {
+#ifdef __APPLE__
+        arc4random_buf(seed + filled, sizeof seed - filled);
+#else
         ssize_t got = syscall(SYS_getrandom, seed + filled, sizeof seed - filled, 0);
+#endif
         if (got < 0) {
             perror("getrandom");
             exit(EXIT_FAILURE);

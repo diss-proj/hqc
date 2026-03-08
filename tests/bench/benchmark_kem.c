@@ -57,7 +57,12 @@ int main(void) {
     uint64_t keygen_ns_total = 0, encaps_ns_total = 0, decaps_ns_total = 0;
 
     unsigned char seed[48] = {0};
+
+#ifdef __APPLE__
+    arc4random_buf(seed, sizeof seed);
+#else
     syscall(SYS_getrandom, seed, 48, 0);
+#endif
     prng_init(seed, NULL, 48, 0);
 
     // warm-up

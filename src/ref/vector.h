@@ -6,7 +6,9 @@
 #ifndef HQC_VECTOR_H
 #define HQC_VECTOR_H
 
+#if defined(__i386__) || defined(__x86_64__)
 #include <immintrin.h>
+#endif
 #include <stdint.h>
 #include "symmetric.h"
 
