@@ -34,9 +34,9 @@ typedef int16_t rm_expanded_cdw[128];
 #define BIT0MASK(x) (int32_t)(-((x) & 1))
 // clang-format on
 
-void encode(rm_codeword_t *word, int32_t message);
+void encode(hqcv5_128_rm_codeword_t *word, int32_t message);
 void hadamard(rm_expanded_cdw *src, rm_expanded_cdw *dst);
-void expand_and_sum(rm_expanded_cdw *dest, rm_codeword_t src[]);
+void expand_and_sum(rm_expanded_cdw *dest, hqcv5_128_rm_codeword_t src[]);
 int32_t find_peaks(rm_expanded_cdw *transform);
 
 /**
@@ -56,7 +56,7 @@ int32_t find_peaks(rm_expanded_cdw *transform);
  * @param[out] word An RM(1,7) codeword
  * @param[in] message A message
  */
-void encode(rm_codeword_t *word, int32_t message) {
+void encode(hqcv5_128_rm_codeword_t *word, int32_t message) {
     int32_t first_word;
 
     first_word = BIT0MASK(message >> 7);
@@ -118,7 +118,7 @@ void hadamard(rm_expanded_cdw *src, rm_expanded_cdw *dst) {
  * @param[out] dest Structure that contain the expanded codeword
  * @param[in] src Structure that contain the codeword
  */
-void expand_and_sum(rm_expanded_cdw *dest, rm_codeword_t src[]) {
+void expand_and_sum(rm_expanded_cdw *dest, hqcv5_128_rm_codeword_t src[]) {
     // start with the first copy
     for (int32_t part = 0; part < 4; part++) {
         for (int32_t bit = 0; bit < 32; bit++) {
@@ -171,9 +171,9 @@ int32_t find_peaks(rm_expanded_cdw *transform) {
  * @param[out] cdw Array of size VEC_N1N2_SIZE_64 receiving the encoded message
  * @param[in] msg Array of size VEC_N1_SIZE_64 storing the message
  */
-void reed_muller_encode(uint64_t *cdw, const uint64_t *msg) {
+void hqcv5_128_reed_muller_encode(uint64_t *cdw, const uint64_t *msg) {
     uint8_t *message_array = (uint8_t *)msg;
-    rm_codeword_t *codeArray = (rm_codeword_t *)cdw;
+    hqcv5_128_rm_codeword_t *codeArray = (hqcv5_128_rm_codeword_t *)cdw;
     for (size_t i = 0; i < VEC_N1_SIZE_BYTES; i++) {
         // fill entries i * MULTIPLICITY to (i+1) * MULTIPLICITY
         int32_t pos = i * MULTIPLICITY;
@@ -181,7 +181,7 @@ void reed_muller_encode(uint64_t *cdw, const uint64_t *msg) {
         encode(&codeArray[pos], message_array[i]);
         // copy to other identical codewords
         for (size_t copy = 1; copy < MULTIPLICITY; copy++) {
-            memcpy(&codeArray[pos + copy], &codeArray[pos], sizeof(rm_codeword_t));
+            memcpy(&codeArray[pos + copy], &codeArray[pos], sizeof(hqcv5_128_rm_codeword_t));
         }
     }
 }
@@ -195,9 +195,9 @@ void reed_muller_encode(uint64_t *cdw, const uint64_t *msg) {
  * @param[out] msg Array of size VEC_N1_SIZE_64 receiving the decoded message
  * @param[in] cdw Array of size VEC_N1N2_SIZE_64 storing the received word
  */
-void reed_muller_decode(uint64_t *msg, const uint64_t *cdw) {
+void hqcv5_128_reed_muller_decode(uint64_t *msg, const uint64_t *cdw) {
     uint8_t *message_array = (uint8_t *)msg;
-    rm_codeword_t *codeArray = (rm_codeword_t *)cdw;
+    hqcv5_128_rm_codeword_t *codeArray = (hqcv5_128_rm_codeword_t *)cdw;
     rm_expanded_cdw expanded;
     for (size_t i = 0; i < VEC_N1_SIZE_BYTES; i++) {
         // collect the codewords

@@ -15,18 +15,18 @@
 #include "gf.h"
 #include "parameters.h"
 
-static void compute_fft_betas(uint16_t *betas);
-static void compute_subset_sums(uint16_t *subset_sums, const uint16_t *set, uint16_t set_size);
-static void radix(uint16_t *f0, uint16_t *f1, const uint16_t *f, uint32_t m_f);
-static void radix_big(uint16_t *f0, uint16_t *f1, const uint16_t *f, uint32_t m_f);
-static void fft_rec(uint16_t *w, uint16_t *f, size_t f_coeffs, uint8_t m, uint32_t m_f, const uint16_t *betas);
+static void hqcv5_128_compute_fft_betas(uint16_t *betas);
+static void hqcv5_128_compute_subset_sums(uint16_t *subset_sums, const uint16_t *set, uint16_t set_size);
+static void hqcv5_128_radix(uint16_t *f0, uint16_t *f1, const uint16_t *f, uint32_t m_f);
+static void hqcv5_128_radix_big(uint16_t *f0, uint16_t *f1, const uint16_t *f, uint32_t m_f);
+static void hqcv5_128_fft_rec(uint16_t *w, uint16_t *f, size_t f_coeffs, uint8_t m, uint32_t m_f, const uint16_t *betas);
 
 /**
  * @brief Computes the basis of betas (omitting 1) used in the additive FFT and its transpose
  *
  * @param[out] betas Array of size PARAM_M-1
  */
-static void compute_fft_betas(uint16_t *betas) {
+static void hqcv5_128_compute_fft_betas(uint16_t *betas) {
     size_t i;
     for (i = 0; i < PARAM_M - 1; ++i) {
         betas[i] = 1 << (PARAM_M - 1 - i);
@@ -43,7 +43,7 @@ static void compute_fft_betas(uint16_t *betas) {
  * @param[in] set Array of set_size elements
  * @param[in] set_size Size of the array set
  */
-static void compute_subset_sums(uint16_t *subset_sums, const uint16_t *set, uint16_t set_size) {
+static void hqcv5_128_compute_subset_sums(uint16_t *subset_sums, const uint16_t *set, uint16_t set_size) {
     uint16_t i, j;
     subset_sums[0] = 0;
 
@@ -55,7 +55,7 @@ static void compute_subset_sums(uint16_t *subset_sums, const uint16_t *set, uint
 }
 
 /**
- * @brief Computes the radix conversion of a polynomial f in GF(2^m)[x]
+ * @brief Computes the hqcv5_128_radix conversion of a polynomial f in GF(2^m)[x]
  *
  * Computes f0 and f1 such that f(x) = f0(x^2-x) + x.f1(x^2-x)
  * as proposed by Bernstein, Chou and Schwabe:
@@ -66,7 +66,7 @@ static void compute_subset_sums(uint16_t *subset_sums, const uint16_t *set, uint
  * @param[in] f Array of size a power of 2
  * @param[in] m_f 2^{m_f} is the smallest power of 2 greater or equal to the number of coefficients of f
  */
-static void radix(uint16_t *f0, uint16_t *f1, const uint16_t *f, uint32_t m_f) {
+static void hqcv5_128_radix(uint16_t *f0, uint16_t *f1, const uint16_t *f, uint32_t m_f) {
     switch (m_f) {
         case 4:
             f0[4] = f[8] ^ f[12];
@@ -112,7 +112,7 @@ static void radix(uint16_t *f0, uint16_t *f1, const uint16_t *f, uint32_t m_f) {
             break;
 
         default:
-            radix_big(f0, f1, f, m_f);
+            hqcv5_128_radix_big(f0, f1, f, m_f);
             break;
     }
 }
@@ -121,14 +121,14 @@ static void radix(uint16_t *f0, uint16_t *f1, const uint16_t *f, uint32_t m_f) {
  * @brief Radix conversion for large polynomials in GF(2^m)[x].
  *
  * Generalized radix step when the polynomial size 2^m_f exceeds
- * the small-case thresholds (handled in radix()).
+ * the small-case thresholds (handled in hqcv5_128_radix()).
  *
  * @param[out] f0  Lower-half output array of size 2^{m_f-1}
  * @param[out] f1  Upper-half output array of size 2^{m_f-1}
  * @param[in]  f   Input array of size 2^{m_f}
  * @param[in]  m_f Log₂ of the input size
  */
-static void radix_big(uint16_t *f0, uint16_t *f1, const uint16_t *f, uint32_t m_f) {
+static void hqcv5_128_radix_big(uint16_t *f0, uint16_t *f1, const uint16_t *f, uint32_t m_f) {
     uint16_t Q[2 * (1 << (PARAM_FFT - 2)) + 1] = {0};
     uint16_t R[2 * (1 << (PARAM_FFT - 2)) + 1] = {0};
 
@@ -150,8 +150,8 @@ static void radix_big(uint16_t *f0, uint16_t *f1, const uint16_t *f, uint32_t m_
         R[n + i] ^= Q[i];
     }
 
-    radix(Q0, Q1, Q, m_f - 1);
-    radix(R0, R1, R, m_f - 1);
+    hqcv5_128_radix(Q0, Q1, Q, m_f - 1);
+    hqcv5_128_radix(R0, R1, R, m_f - 1);
 
     memcpy(f0, R0, 2 * n);
     memcpy(f0 + n, Q0, 2 * n);
@@ -162,7 +162,7 @@ static void radix_big(uint16_t *f0, uint16_t *f1, const uint16_t *f, uint32_t m_
 /**
  * @brief Evaluates f at all subset sums of a given set
  *
- * This function is a subroutine of the function fft.
+ * This function is a subroutine of the function hqcv5_128_fft.
  *
  * @param[out] w Array
  * @param[in] f Array
@@ -171,7 +171,7 @@ static void radix_big(uint16_t *f0, uint16_t *f1, const uint16_t *f, uint32_t m_
  * @param[in] m_f Number of coefficients of f (one more than its degree)
  * @param[in] betas FFT constants
  */
-static void fft_rec(uint16_t *w, uint16_t *f, size_t f_coeffs, uint8_t m, uint32_t m_f, const uint16_t *betas) {
+static void hqcv5_128_fft_rec(uint16_t *w, uint16_t *f, size_t f_coeffs, uint8_t m, uint32_t m_f, const uint16_t *betas) {
     uint16_t f0[1 << (PARAM_FFT - 2)] = {0};
     uint16_t f1[1 << (PARAM_FFT - 2)] = {0};
     uint16_t gammas[PARAM_M - 2] = {0};
@@ -215,7 +215,7 @@ static void fft_rec(uint16_t *w, uint16_t *f, size_t f_coeffs, uint8_t m, uint32
     }
 
     // Step 3
-    radix(f0, f1, f, m_f);
+    hqcv5_128_radix(f0, f1, f, m_f);
 
     // Step 4: compute gammas and deltas
     for (i = 0; i + 1 < m; ++i) {
@@ -224,10 +224,10 @@ static void fft_rec(uint16_t *w, uint16_t *f, size_t f_coeffs, uint8_t m, uint32
     }
 
     // Compute gammas sums
-    compute_subset_sums(gammas_sums, gammas, m - 1);
+    hqcv5_128_compute_subset_sums(gammas_sums, gammas, m - 1);
 
     // Step 5
-    fft_rec(u, f0, (f_coeffs + 1) / 2, m - 1, m_f - 1, deltas);
+    hqcv5_128_fft_rec(u, f0, (f_coeffs + 1) / 2, m - 1, m_f - 1, deltas);
 
     k = 1;
     k <<= ((m - 1) & 0xf);  // &0xf is to let the compiler know that m-1 is small.
@@ -239,7 +239,7 @@ static void fft_rec(uint16_t *w, uint16_t *f, size_t f_coeffs, uint8_t m, uint32
             w[k + i] = w[i] ^ f1[0];
         }
     } else {
-        fft_rec(v, f1, f_coeffs / 2, m - 1, m_f - 1, deltas);
+        hqcv5_128_fft_rec(v, f1, f_coeffs / 2, m - 1, m_f - 1, deltas);
 
         // Step 6
         memcpy(w + k, v, 2 * k);
@@ -263,7 +263,7 @@ static void fft_rec(uint16_t *w, uint16_t *f, size_t f_coeffs, uint8_t m, uint32
  * http://www.math.clemson.edu/~sgao/papers/GM10.pdf <br>
  * and includes improvements proposed by Bernstein, Chou and Schwabe here:
  * https://binary.cr.yp.to/mcbits-20130616.pdf <br>
- * Note that on this first call (as opposed to the recursive calls to fft_rec), gammas are equal to betas,
+ * Note that on this first call (as opposed to the recursive calls to hqcv5_128_fft_rec), gammas are equal to betas,
  * meaning the first gammas subset sums are actually the subset sums of betas (except 1). <br>
  * Also note that f is altered during computation (twisted at each level).
  *
@@ -271,7 +271,7 @@ static void fft_rec(uint16_t *w, uint16_t *f, size_t f_coeffs, uint8_t m, uint32
  * @param[in] f Array of 2^PARAM_FFT elements
  * @param[in] f_coeffs Number coefficients of f (i.e. deg(f)+1)
  */
-void fft(uint16_t *w, const uint16_t *f, size_t f_coeffs) {
+void hqcv5_128_fft(uint16_t *w, const uint16_t *f, size_t f_coeffs) {
     uint16_t betas[PARAM_M - 1] = {0};
     uint16_t betas_sums[1 << (PARAM_M - 1)] = {0};
     uint16_t f0[1 << (PARAM_FFT - 1)] = {0};
@@ -283,17 +283,17 @@ void fft(uint16_t *w, const uint16_t *f, size_t f_coeffs) {
     size_t i, k;
 
     // Follows Gao and Mateer algorithm
-    compute_fft_betas(betas);
+    hqcv5_128_compute_fft_betas(betas);
 
     // Step 1: PARAM_FFT > 1, nothing to do
 
     // Compute gammas sums
-    compute_subset_sums(betas_sums, betas, PARAM_M - 1);
+    hqcv5_128_compute_subset_sums(betas_sums, betas, PARAM_M - 1);
 
     // Step 2: beta_m = 1, nothing to do
 
     // Step 3
-    radix(f0, f1, f, PARAM_FFT);
+    hqcv5_128_radix(f0, f1, f, PARAM_FFT);
 
     // Step 4: Compute deltas
     for (i = 0; i < PARAM_M - 1; ++i) {
@@ -301,8 +301,8 @@ void fft(uint16_t *w, const uint16_t *f, size_t f_coeffs) {
     }
 
     // Step 5
-    fft_rec(u, f0, (f_coeffs + 1) / 2, PARAM_M - 1, PARAM_FFT - 1, deltas);
-    fft_rec(v, f1, f_coeffs / 2, PARAM_M - 1, PARAM_FFT - 1, deltas);
+    hqcv5_128_fft_rec(u, f0, (f_coeffs + 1) / 2, PARAM_M - 1, PARAM_FFT - 1, deltas);
+    hqcv5_128_fft_rec(v, f1, f_coeffs / 2, PARAM_M - 1, PARAM_FFT - 1, deltas);
 
     k = 1 << (PARAM_M - 1);
     // Step 6, 7 and error polynomial computation
@@ -334,8 +334,8 @@ void fft_retrieve_error_poly(uint8_t *error, const uint16_t *w) {
     uint16_t k;
     size_t i, index;
 
-    compute_fft_betas(gammas);
-    compute_subset_sums(gammas_sums, gammas, PARAM_M - 1);
+    hqcv5_128_compute_fft_betas(gammas);
+    hqcv5_128_compute_subset_sums(gammas_sums, gammas, PARAM_M - 1);
 
     k = 1 << (PARAM_M - 1);
     error[0] ^= 1 ^ ((uint16_t)-w[0] >> 15);

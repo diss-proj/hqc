@@ -36,7 +36,7 @@
  *       seeds the PRNG using `syscall(SYS_getrandom, ...)` (32 bytes) by default..
  * @see prng_init, prng_get_bytes, main_hqc.c
  */
-int crypto_kem_keypair(uint8_t *ek_kem, uint8_t *dk_kem) {
+int hqcv5_128_crypto_kem_keypair(uint8_t *ek_kem, uint8_t *dk_kem) {
 #ifdef VERBOSE
     printf("\n\n\n### KEYGEN ###");
 #endif
@@ -76,10 +76,10 @@ int crypto_kem_keypair(uint8_t *ek_kem, uint8_t *dk_kem) {
 #endif
 
     // Zeroize sensitive data
-    memset_zero(seed_kem, sizeof seed_kem);
-    memset_zero(sigma, sizeof sigma);
-    memset_zero(seed_pke, sizeof seed_pke);
-    memset_zero(dk_pke, sizeof dk_pke);
+    hqcv5_128_memset_zero(seed_kem, sizeof seed_kem);
+    hqcv5_128_memset_zero(sigma, sizeof sigma);
+    hqcv5_128_memset_zero(seed_pke, sizeof seed_pke);
+    hqcv5_128_memset_zero(dk_pke, sizeof dk_pke);
 
     return 0;
 }
@@ -102,7 +102,7 @@ int crypto_kem_keypair(uint8_t *ek_kem, uint8_t *dk_kem) {
  *       seeds the PRNG using `syscall(SYS_getrandom, ...)` (32 bytes) by default..
  * @see prng_init, prng_get_bytes, main_hqc.c
  */
-int crypto_kem_enc(uint8_t *c_kem, uint8_t *K, const uint8_t *ek_kem) {
+int hqcv5_128_crypto_kem_enc(uint8_t *c_kem, uint8_t *K, const uint8_t *ek_kem) {
 #ifdef VERBOSE
     printf("\n\n\n\n### ENCAPS ###");
 #endif
@@ -111,7 +111,7 @@ int crypto_kem_enc(uint8_t *c_kem, uint8_t *K, const uint8_t *ek_kem) {
     uint8_t K_theta[SHARED_SECRET_BYTES + SEED_BYTES] = {0};
     uint8_t theta[SEED_BYTES] = {0};
     uint8_t hash_ek_kem[SEED_BYTES] = {0};
-    ciphertext_kem_t c_kem_t = {0};
+    hqcv5_128_ciphertext_kem_t c_kem_t = {0};
 
     // Sample message m and salt
     prng_get_bytes(m, PARAM_SECURITY_BYTES);
@@ -144,9 +144,9 @@ int crypto_kem_enc(uint8_t *c_kem, uint8_t *K, const uint8_t *ek_kem) {
 #endif
 
     // Zeroize sensitive data
-    memset_zero(m, sizeof m);
-    memset_zero(K_theta, sizeof K_theta);
-    memset_zero(theta, sizeof theta);
+    hqcv5_128_memset_zero(m, sizeof m);
+    hqcv5_128_memset_zero(K_theta, sizeof K_theta);
+    hqcv5_128_memset_zero(theta, sizeof theta);
 
     return 0;
 }
@@ -163,7 +163,7 @@ int crypto_kem_enc(uint8_t *c_kem, uint8_t *K, const uint8_t *ek_kem) {
  *
  * @return Returns 0 on success.
  */
-int crypto_kem_dec(uint8_t *K_prime, const uint8_t *c_kem, const uint8_t *dk_kem) {
+int hqcv5_128_crypto_kem_dec(uint8_t *K_prime, const uint8_t *c_kem, const uint8_t *dk_kem) {
 #ifdef VERBOSE
     printf("\n\n\n\n### DECAPS ###");
 #endif
@@ -176,8 +176,8 @@ int crypto_kem_dec(uint8_t *K_prime, const uint8_t *c_kem, const uint8_t *dk_kem
     uint8_t K_theta_prime[SHARED_SECRET_BYTES + SEED_BYTES] = {0};
     uint8_t K_bar[SHARED_SECRET_BYTES] = {0};
     uint8_t theta_prime[SEED_BYTES] = {0};
-    ciphertext_kem_t c_kem_t = {0};
-    ciphertext_kem_t c_kem_prime_t = {0};
+    hqcv5_128_ciphertext_kem_t c_kem_t = {0};
+    hqcv5_128_ciphertext_kem_t c_kem_prime_t = {0};
     uint8_t result;
 
     // Parse decapsulation key dk_kem
@@ -236,12 +236,12 @@ int crypto_kem_dec(uint8_t *K_prime, const uint8_t *c_kem, const uint8_t *dk_kem
 #endif
 
     // Zeroize sensitive data
-    memset_zero(dk_pke, sizeof dk_pke);
-    memset_zero(sigma, sizeof sigma);
-    memset_zero(m_prime, sizeof m_prime);
-    memset_zero(K_theta_prime, sizeof K_theta_prime);
-    memset_zero(K_bar, sizeof K_bar);
-    memset_zero(theta_prime, sizeof theta_prime);
+    hqcv5_128_memset_zero(dk_pke, sizeof dk_pke);
+    hqcv5_128_memset_zero(sigma, sizeof sigma);
+    hqcv5_128_memset_zero(m_prime, sizeof m_prime);
+    hqcv5_128_memset_zero(K_theta_prime, sizeof K_theta_prime);
+    hqcv5_128_memset_zero(K_bar, sizeof K_bar);
+    hqcv5_128_memset_zero(theta_prime, sizeof theta_prime);
 
     return 0;
 }

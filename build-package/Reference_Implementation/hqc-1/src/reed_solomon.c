@@ -81,7 +81,7 @@ void compute_generator_poly(uint16_t *poly) {
  * @param[out] cdw Array of size VEC_N1_SIZE_64 receiving the encoded message
  * @param[in] msg Array of size VEC_K_SIZE_64 storing the message
  */
-void reed_solomon_encode(uint64_t *cdw, const uint64_t *msg) {
+void hqcv5_128_reed_solomon_encode(uint64_t *cdw, const uint64_t *msg) {
     size_t i, j, k;
     uint8_t gate_value = 0;
 
@@ -207,7 +207,7 @@ static uint16_t compute_elp(uint16_t *sigma, const uint16_t *syndromes) {
 /**
  * @brief Computes the error polynomial error from the error locator polynomial sigma
  *
- * See function fft for more details.
+ * See function hqcv5_128_fft for more details.
  *
  * @param[out] error Array of 2^PARAM_M elements receiving the error polynomial
  * @param[in] sigma Array of 2^PARAM_FFT elements storing the error locator polynomial
@@ -215,7 +215,7 @@ static uint16_t compute_elp(uint16_t *sigma, const uint16_t *syndromes) {
 static void compute_roots(uint8_t *error, uint16_t *sigma) {
     uint16_t w[1 << PARAM_M] = {0};
 
-    fft(w, sigma, PARAM_DELTA + 1);
+    hqcv5_128_fft(w, sigma, PARAM_DELTA + 1);
     fft_retrieve_error_poly(error, w);
 }
 
@@ -350,7 +350,7 @@ static void correct_errors(uint8_t *cdw, const uint16_t *error_values) {
  * @param[out] msg Array of size VEC_K_SIZE_64 receiving the decoded message
  * @param[in] cdw Array of size VEC_N1_SIZE_64 storing the received word
  */
-void reed_solomon_decode(uint64_t *msg, uint64_t *cdw) {
+void hqcv5_128_reed_solomon_decode(uint64_t *msg, uint64_t *cdw) {
     uint8_t cdw_bytes[PARAM_N1] = {0};
     uint16_t syndromes[2 * PARAM_DELTA] = {0};
     uint16_t sigma[1 << PARAM_FFT] = {0};
@@ -445,5 +445,5 @@ void reed_solomon_decode(uint64_t *msg, uint64_t *cdw) {
 #endif
 
     // Zeroize sensitive data
-    memset_zero(cdw_bytes, sizeof cdw_bytes);
+    hqcv5_128_memset_zero(cdw_bytes, sizeof cdw_bytes);
 }

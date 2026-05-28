@@ -76,10 +76,10 @@ void hqc_pke_keygen(uint8_t *ek_pke, uint8_t *dk_pke, uint8_t *seed) {
 #endif
 
     // Zeroize sensitive data
-    memset_zero(keypair_seed, sizeof keypair_seed);
-    memset_zero(x, sizeof x);
-    memset_zero(y, sizeof y);
-    memset_zero(&dk_xof_ctx, sizeof dk_xof_ctx);
+    hqcv5_128_memset_zero(keypair_seed, sizeof keypair_seed);
+    hqcv5_128_memset_zero(x, sizeof x);
+    hqcv5_128_memset_zero(y, sizeof y);
+    hqcv5_128_memset_zero(&dk_xof_ctx, sizeof dk_xof_ctx);
 }
 
 /**
@@ -94,7 +94,7 @@ void hqc_pke_keygen(uint8_t *ek_pke, uint8_t *dk_pke, uint8_t *seed) {
  * @param[in]  theta     Pointer to the encryption randomness used during encryption.
  *
  */
-void hqc_pke_encrypt(ciphertext_pke_t *c_pke, const uint8_t *ek_pke, const uint64_t *m, const uint8_t *theta) {
+void hqc_pke_encrypt(hqcv5_128_ciphertext_pke_t *c_pke, const uint8_t *ek_pke, const uint64_t *m, const uint8_t *theta) {
     shake256_xof_ctx theta_xof_ctx = {0};
     uint64_t h[VEC_N_SIZE_64] = {0};
     uint64_t s[VEC_N_SIZE_64] = {0};
@@ -119,7 +119,7 @@ void hqc_pke_encrypt(ciphertext_pke_t *c_pke, const uint8_t *ek_pke, const uint6
     vect_add(c_pke->u, r1, c_pke->u, VEC_N_SIZE_64);
 
     // Compute v = C.encode(m)
-    code_encode(c_pke->v, m);
+    hqcv5_128_code_encode(c_pke->v, m);
 
     // Compute v = C.encode(m) + Truncate(s.r2 + e)
     vect_mul(tmp, r2, s);
@@ -147,11 +147,11 @@ void hqc_pke_encrypt(ciphertext_pke_t *c_pke, const uint8_t *ek_pke, const uint6
 #endif
 
     // Zeroize sensitive data
-    memset_zero(r1, sizeof r1);
-    memset_zero(r2, sizeof r2);
-    memset_zero(e, sizeof e);
-    memset_zero(tmp, sizeof tmp);
-    memset_zero(&theta_xof_ctx, sizeof theta_xof_ctx);
+    hqcv5_128_memset_zero(r1, sizeof r1);
+    hqcv5_128_memset_zero(r2, sizeof r2);
+    hqcv5_128_memset_zero(e, sizeof e);
+    hqcv5_128_memset_zero(tmp, sizeof tmp);
+    hqcv5_128_memset_zero(&theta_xof_ctx, sizeof theta_xof_ctx);
 }
 
 /**
@@ -167,7 +167,7 @@ void hqc_pke_encrypt(ciphertext_pke_t *c_pke, const uint8_t *ek_pke, const uint6
  * @return Returns 0 on success.
  *
  */
-uint8_t hqc_pke_decrypt(uint64_t *m, const uint8_t *dk_pke, const ciphertext_pke_t *c_pke) {
+uint8_t hqc_pke_decrypt(uint64_t *m, const uint8_t *dk_pke, const hqcv5_128_ciphertext_pke_t *c_pke) {
     uint64_t y[VEC_N_SIZE_64] = {0};
     uint64_t tmp1[VEC_N_SIZE_64] = {0};
     uint64_t tmp2[VEC_N_SIZE_64] = {0};
@@ -196,12 +196,12 @@ uint8_t hqc_pke_decrypt(uint64_t *m, const uint8_t *dk_pke, const ciphertext_pke
 #endif
 
     // Compute plaintext m
-    code_decode(m, tmp2);
+    hqcv5_128_code_decode(m, tmp2);
 
     // Zeroize sensitive data
-    memset_zero(y, sizeof y);
-    memset_zero(tmp1, sizeof tmp1);
-    memset_zero(tmp2, sizeof tmp2);
+    hqcv5_128_memset_zero(y, sizeof y);
+    hqcv5_128_memset_zero(tmp1, sizeof tmp1);
+    hqcv5_128_memset_zero(tmp2, sizeof tmp2);
 
     return 0;
 }

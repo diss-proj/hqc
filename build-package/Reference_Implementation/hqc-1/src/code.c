@@ -24,11 +24,11 @@
  * @param[out] em Pointer to an array that is a code word
  * @param[in] m Pointer to an array that is the message
  */
-void code_encode(uint64_t *em, const uint64_t *m) {
+void hqcv5_128_code_encode(uint64_t *em, const uint64_t *m) {
     uint64_t tmp[VEC_N1_SIZE_64] = {0};
 
-    reed_solomon_encode(tmp, m);
-    reed_muller_encode(em, tmp);
+    hqcv5_128_reed_solomon_encode(tmp, m);
+    hqcv5_128_reed_muller_encode(em, tmp);
 
 #ifdef VERBOSE
     printf("\n\nReed-Solomon code word: ");
@@ -37,7 +37,7 @@ void code_encode(uint64_t *em, const uint64_t *m) {
     vect_print(em, VEC_N1N2_SIZE_BYTES);
 #endif
     // Zeroize sensitive data
-    memset_zero(tmp, sizeof tmp);
+    hqcv5_128_memset_zero(tmp, sizeof tmp);
 }
 
 /**
@@ -46,11 +46,11 @@ void code_encode(uint64_t *em, const uint64_t *m) {
  * @param[out] m Pointer to an array that is the message
  * @param[in] em Pointer to an array that is the code word
  */
-void code_decode(uint64_t *m, const uint64_t *em) {
+void hqcv5_128_code_decode(uint64_t *m, const uint64_t *em) {
     uint64_t tmp[VEC_N1_SIZE_64] = {0};
 
-    reed_muller_decode(tmp, em);
-    reed_solomon_decode(m, tmp);
+    hqcv5_128_reed_muller_decode(tmp, em);
+    hqcv5_128_reed_solomon_decode(m, tmp);
 
 #ifdef VERBOSE
     printf("\n\nReed-Muller decoding result (the input for the Reed-Solomon decoding algorithm): ");
@@ -58,5 +58,5 @@ void code_decode(uint64_t *m, const uint64_t *em) {
 #endif
 
     // Zeroize sensitive data
-    memset_zero(tmp, sizeof tmp);
+    hqcv5_128_memset_zero(tmp, sizeof tmp);
 }

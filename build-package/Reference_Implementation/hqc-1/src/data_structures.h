@@ -3,8 +3,8 @@
  * @brief   HQC-PKE and HQC-KEM ciphertext data structures.
  */
 
-#ifndef HQC_DATA_STRUCTURES_H
-#define HQC_DATA_STRUCTURES_H
+#ifndef hqcv5_128_HQC_DATA_STRUCTURES_H
+#define hqcv5_128_HQC_DATA_STRUCTURES_H
 
 #include <stdint.h>
 #include "parameters.h"
@@ -18,7 +18,7 @@
 typedef struct {
     uint64_t u[VEC_N_SIZE_64]; /**< first vector half */
     uint64_t v[VEC_N_SIZE_64]; /**< second vector half */
-} ciphertext_pke_t;
+} hqcv5_128_ciphertext_pke_t;
 
 /**
  * @brief Key-encapsulation mechanism ciphertext.
@@ -28,9 +28,9 @@ typedef struct {
  * - salt:  additional randomness (SALT_BYTES bytes)
  */
 typedef struct {
-    ciphertext_pke_t c_pke;   /**< embedded PKE ciphertext */
+    hqcv5_128_ciphertext_pke_t c_pke;   /**< embedded PKE ciphertext */
     uint8_t salt[SALT_BYTES]; /**< per-encapsulation salt */
-} ciphertext_kem_t;
+} hqcv5_128_ciphertext_kem_t;
 
 /**
  * @brief 128-bit codeword representation.
@@ -41,6 +41,6 @@ typedef struct {
 typedef union {
     uint8_t u8[16];  /**< Byte-wise access (16 bytes) */
     uint32_t u32[4]; /**< Word-wise access (4 32-bit words) */
-} rm_codeword_t;
+} hqcv5_128_rm_codeword_t;
 
-#endif  // HQC_DATA_STRUCTURES_H
+#endif  // hqcv5_128_HQC_DATA_STRUCTURES_H

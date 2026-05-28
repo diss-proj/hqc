@@ -37,7 +37,7 @@ int main(void) {
 
 #ifdef VERBOSE
     printf("\n*********\n");
-    printf("  %s\n", CRYPTO_ALGNAME);
+    printf("  %s\n", hqcv5_128_CRYPTO_ALGNAME);
     printf("*********\n");
     printf("\n");
     printf("N: %d   ", PARAM_N);
@@ -56,9 +56,9 @@ int main(void) {
     unsigned char key1[SHARED_SECRET_BYTES] = {0};
     unsigned char key2[SHARED_SECRET_BYTES] = {0};
 
-    crypto_kem_keypair(pk, sk);
-    crypto_kem_enc(ct, key1, pk);
-    crypto_kem_dec(key2, ct, sk);
+    hqcv5_128_crypto_kem_keypair(pk, sk);
+    hqcv5_128_crypto_kem_enc(ct, key1, pk);
+    hqcv5_128_crypto_kem_dec(key2, ct, sk);
 
     printf("\n\nsecret1: ");
     for (int i = 0; i < SHARED_SECRET_BYTES; ++i) printf("%02x", key1[i]);
@@ -68,9 +68,9 @@ int main(void) {
     printf("\n\n");
 
     // Zeroize sensitive data
-    memset_zero(sk, sizeof sk);
-    memset_zero(key1, sizeof key1);
-    memset_zero(key2, sizeof key2);
+    hqcv5_128_memset_zero(sk, sizeof sk);
+    hqcv5_128_memset_zero(key1, sizeof key1);
+    hqcv5_128_memset_zero(key2, sizeof key2);
 
     return 0;
 }

@@ -79,6 +79,6 @@ void hash_g(uint8_t *output, const uint8_t h_ek[SEED_BYTES], const uint8_t m[VEC
 void hash_h(uint8_t *output, const uint8_t pk[PUBLIC_KEY_BYTES]);
 void hash_i(uint8_t *output, const uint8_t *seed);
 void hash_j(uint8_t *output, const uint8_t h_ek[SEED_BYTES], const uint8_t sigma[VEC_K_SIZE_BYTES],
-            const ciphertext_kem_t *c_kem);
+            const hqcv5_128_ciphertext_kem_t *c_kem);
 
 #endif  // HQC_SYMMETRIC_H
